@@ -1,0 +1,11 @@
+function [t, chirp] = LoRa_Chirp_Generator(BW, SF, Fs, duration)
+    % BW      - ширина полосы (напр. 125e3)
+    % SF      - spreading factor (напр. 7)
+    % Fs      - частота дискретизации (напр. 1e6)
+    % duration- длительность одного символа (секунды)
+    t = 0:1/Fs:duration-1/Fs;
+    T = duration; % длительность символа
+    % Фаза: от -BW/2 до +BW/2
+    phi = 2 * pi * ( -BW/2 * t + BW/(2*T) * t.^2 );
+    chirp = exp(1j * phi);
+end

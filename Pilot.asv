@@ -1,0 +1,40 @@
+clear
+clc
+
+SF = 10 ;
+BW = 125e3 ;
+fc = 915e6 ;
+Power = 14 ;
+Fs = 10e6 ;
+Fc = 921.5e6 ;
+
+message = "Hello World!" ;
+
+%% Этап 1: Демонстрация работы передатчика и приемника
+signalIQ = LoRa_Tx(message, BW, SF, Power, Fs, Fc - fc) ;
+Sxx = 10*log10(rms(signalIQ).^2) ;
+disp(['Transmit Power   = ' num2str(Sxx) ' dBm'])
+
+figure(1)
+spectrogram(signalIQ, 500, 0, 500, Fs, 'yaxis', 'centered')
+title('LoRa Spectrogram')
+
+figure(2)
+obw(signalIQ, Fs) ;
+title('LoRa Occupied Bandwidth')
+
+message_out = LoRa_Rx(signalIQ, BW, SF, 2, Fs, Fc - fc) ;
+disp(['Message Received = ' char(message_out)])
+
+%% Этап 2: Аналитическая запись LoRa-сигнала и построение диаграмм напряжений
+duration = 0.01; % 10 мс
+phi = 0;
+[t, s_complex, I, Q] = LoRa_Analytic(BW, SF, Fs, duration, phi, true);
+
+%% Этап 3: Энергетический спектр аналитического сигнала
+LoRa_Spectrum(s_complex, Fs);
+
+%% Этап 4: Вероятностные характеристики приема (BER при разных уровнях шума)
+EbN0dB_vec = 0:2:; % диапазон от 0 до 20 дБ
+nTrials = 30; % число испытаний
+[EbN0dB_vec, BER_vec] = LoRa_Probabilistic(SF, BW, Fs, EbN0dB_vec, nTrials);
